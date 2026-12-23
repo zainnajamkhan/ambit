@@ -1,4 +1,8 @@
+<img src=".github/assets/header.png" width="100%" alt="Ambit: automatic time tracking for Mac">
+
 # Ambit
+
+[![Tests](https://github.com/zainnajamkhan/ambit/actions/workflows/tests.yml/badge.svg)](https://github.com/zainnajamkhan/ambit/actions/workflows/tests.yml)
 
 A Mac app that records what you actually worked on without you touching it, keeps every
 byte of it on your machine, and costs one payment instead of a hundred dollars a year.
@@ -7,7 +11,7 @@ It watches which application is in front and what its window is called, all day,
 that into "eighteen hours for this client" without you having remembered anything. Rules
 map activity to projects, and rules run backwards, so one written today fixes last month.
 
-**Status: S0, spikes. Not usable yet.** See [KNOWLEDGE-BASE.md](KNOWLEDGE-BASE.md).
+**Status:** it builds and runs. It records your day, shows it as a day and a week, and exports it. Not released yet.
 
 ## Why it exists
 
@@ -16,18 +20,14 @@ are subscriptions for software whose core loop needs no server, and all three up
 activity history to do it.
 
 That history is window titles: client names, document names, ticket numbers, private
-message subjects. Ambit ships with **no network entitlement at all**, so the operating
-system refuses to open an outbound connection no matter what the code does. That is a claim
-no competitor with a backend can copy, and it is checkable:
-
-```bash
-codesign -d --entitlements - /Applications/Ambit.app
-```
+message subjects. So Ambit has **no networking code**, and no network entitlement. The App
+Sandbox isn't switched on yet, so today that is something you can check in the source, not
+something macOS enforces. Turning it on comes before release.
 
 ## Getting started
 
 ```bash
-./Tools/test.sh                 # build, test, lint. 14 tests.
+./Tools/test.sh                 # build, test, lint. 160 tests. Needs xcsift.
 ./Tools/make-app.sh             # wrap the spike in a signed .app bundle
 open build/ambit-spike-ax.app   # run it
 tail -f ~/Library/Logs/Ambit/spike-ax.log
@@ -41,9 +41,11 @@ Terminal's Accessibility permission, so it will look like it works and prove not
 
 ```
 Sources/AmbitCore/       pure logic: the event model and the timeline fold. No frameworks.
+Sources/AmbitStore/      SQLite, through GRDB. Append only.
 Sources/AmbitCapture/    the system edge: Accessibility, NSWorkspace, CGEventSource.
+Sources/AmbitApp/        SwiftUI: menu bar, day, week, onboarding, settings.
 Sources/ambit-spike-ax/  spike 1 runner
-Tests/AmbitCoreTests/    tests, all against the pure fold
+Tests/                   160 tests across the core and the store
 Tools/                   test.sh, make-app.sh
 ```
 
@@ -56,8 +58,3 @@ rather than a migration, and it is the reason the split is enforced rather than 
 No team features, no manager view, ever. No invoicing, export CSV instead. No integrations
 until buyers ask repeatedly. No iOS app. No AI summaries. **No screenshots of your screen,
 ever.**
-
-## Plan
-
-`../mac-apps/02-tally.md`, written under the earlier working name. Portfolio context in
-`../mac-apps/README.md`.
